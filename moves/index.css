@@ -1,0 +1,461 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+  text-decoration: none;
+  list-style: none;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+.all{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: url(image/pexels-cottonbro-3945317.jpg);
+    background-size: cover;
+    background-position: center;
+}
+
+.all .container{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background-color: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(30px);padding: 0 20px;
+}
+
+.container aside{
+    width: 5%;
+    height: 300px;
+    border-radius: 50px;
+    border: 1px solid white;
+    background-color: transparent;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.559);
+}
+
+
+aside ul{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 10px 10px;
+}
+
+aside ul li{
+    padding: 10px 13px;
+    border-radius: 50%;
+}
+
+aside ul li:hover{
+    background-color: rgba(245, 245, 245, 0.215);
+}
+
+aside ul li a i{
+    color: white;
+    font-size: 1.2rem;
+}
+aside ul li .badg{
+    position: absolute;
+    margin-top: -65px;
+    margin-left: 3em;
+    background-color: black;
+    border-radius: 2px;
+    padding: 5px 5px;
+    color: white;
+    z-index: 20;
+    gap: 2rem;
+    opacity: 0;
+    transition: .6s ease;
+}
+aside ul li:hover .badg{
+    margin-top: -30px;
+    opacity: 1;
+}
+.container .second{
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    padding: 10px 10px;
+    overflow-y: auto;
+}
+.second::-webkit-scrollbar{
+    display: none;
+}
+
+.second header{
+    position: fixed;
+    width: 88%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 7em;
+    z-index: 1;
+    background-color: transparent;
+}
+
+header .search{
+    display: flex;
+    align-items: center;
+    background-color: rgba(245, 245, 245, 0.712);
+    width: 350px;
+    height: 40px;
+    padding: 0 30px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 50px;
+}
+
+.search i{
+    position: absolute;
+    left: 10px;
+    font-size: 1.1em;
+    color: rgb(0, 0, 0);
+}
+
+.search input{
+    width: 500px;
+    height: 40px;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    margin-left: 1rem;
+}
+
+header .list{
+    display: flex;
+    align-items: center;
+    gap: 1em;
+}
+.list li a:hover{
+    color: rgba(255, 255, 255, 0.584);
+}
+.list li a{
+    color: white;
+}
+.container .first{
+    display: flex;
+    align-items: center;
+    gap: 1.1em;
+}
+
+.first .notifications{
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.461);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    z-index: 100;
+    color: white;
+}
+.notifications .note{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 10px;
+    height: 10px;   
+    background-color: rgb(7, 227, 135);
+    border-radius: 50%;
+    z-index: 101;
+}
+.first .infos{
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0px 10px;
+    border-radius: 50px;    
+    background-color: rgba(255, 255, 255, 0.461);
+    cursor: pointer;
+}
+.infos:hover{
+    opacity: 0.7;
+}
+.infos .pic{
+    width: 30px;
+    height: 30px;
+    background-color: white;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.inners{
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 5rem;
+}
+
+.inners .one{
+    width: 31.1%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.one .trails1{
+    width: 100%;
+    height: 360px;
+    background-color: rgba(255, 255, 255, 0.461);
+    overflow: auto;
+    border-radius: 20px;
+    padding: 20px 20px;
+}
+
+.trails1::-webkit-scrollbar{
+    display: none;
+}
+.trails1 .head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6rem;
+    z-index: 2;
+}
+
+.head h3{
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 200;
+}
+.head p{color: gainsboro;}
+.head p smart{
+    color: white;
+}
+
+.trails1 .trals{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 10px 0;
+    border-bottom: 1px solid white;
+    overflow: auto;
+}
+.trals .tral{
+    width: 100%;
+    height: 180px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    background-color: aliceblue;
+}
+img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.tral .over{
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.429);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    padding: 3px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.over h3{
+    width: 80%;
+    color: white;
+}
+.plai{
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;background-color: rgba(207, 207, 207, 0.502);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.plai i{color: oldlace;font-size: 1.1rem;}
+.trails1 #p{
+    text-align: center;
+    margin-top: 1rem;
+}
+.one .trails2{
+    width: 100%;
+    height: 300px;
+    background-color: rgba(255, 255, 255, 0.461);
+    overflow: auto;
+    border-radius: 20px;
+    padding: 20px 20px;
+}
+.trails2::-webkit-scrollbar{
+    display: none;
+}
+.trails2 .watchers{
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    margin-top: 1em;
+}
+
+.watchers .watch{
+    display: flex;
+    align-items: center;gap: 2rem;
+}
+
+.watch .mage{
+    width: 80px;
+    height: 80px;
+    background-color: black;
+    overflow: hidden;
+    border-radius: 20px;
+}
+.watch .te h4{
+    color: white;
+}
+.watch .te p{
+    color: rgb(100, 100, 100);
+}
+
+.inners .two{
+    width: 65.6%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+}
+
+.two .intro{
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 339px;
+    border-radius: 20px;
+}
+
+.intro .ovee{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.208);
+    padding: 10px 20px;
+}
+
+.ovee .cte{
+    padding: 5px 5px;
+    width: 23%;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.402);
+    border-radius: 20px;
+    color: white;
+}
+.ovee .cat{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.cat a{
+    padding: 5px 5px;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.402);
+    border-radius: 20px;
+    color: white;
+    margin-top: 5rem;
+}
+.ovee .describe{
+    width: 80%;
+    margin-top: 0.3rem;
+}
+
+.describe h3{
+    color: white;
+}
+.describe p{
+    margin-top: 0.4rem;
+    color: rgb(255, 255, 255);font-size: 0.9rem;
+}
+.ovee .end{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+}
+
+.end .fi{
+    display: flex;
+    align-items: center;
+    gap: 1.3rem;
+}
+
+.fi a{
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid white;
+    color: white;
+}
+
+.fi a:first-child{
+    background-color: white;
+    color: black;
+}
+.end .bt i{
+    padding:4px 6px;
+    background-color: rgba(255, 255, 255, 0.457);
+    border-radius: 50%;
+    text-align: center;
+    color: wheat;
+}
+.movies{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    height: 279px;
+}
+
+.movies .movie{
+    width: 25%;
+    height: 100%;
+    border-radius: 20px;
+    background-color: black;
+}
+
+.notifica{
+    position: fixed;
+    right: 0;
+    top: 90px;
+    background-color: rgba(255, 255, 255, 0.906);
+    width: 30%;
+    height: 100%;
+    backdrop-filter: blur(50px);
+    padding: 10px 10px;
+    transform: translateX(490%);
+    opacity: 0;transition: .4s ease;
+}
+.notifica i{
+    position: fixed;
+    right: 10px;
+    color: black;
+}

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DREAMDIAL USSD Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1f2937;
+            --bg-screen: #111827;
+            --text-color: #34d399;
+            --frame-bg: #2d3748;
+            --key-bg: #374151;
+            --send-bg: #10b981;
+            --cancel-bg: #ef4444;
+            --input-bg: #4b5563;
+            --btn-text: #ffffff;
+        }
+
+        .light-mode {
+            --bg-dark: #f3f4f6;
+            --bg-screen: #ffffff;
+            --text-color: #3b82f6;
+            --frame-bg: #e5e7eb;
+            --key-bg: #d1d5db;
+            --send-bg: #22c55e;
+            --cancel-bg: #ef4444;
+            --input-bg: #e5e7eb;
+            --btn-text: #1f2937;
+            color: #1f2937;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+            color: #ffffff;
+        }
+        .top-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .top-button {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--frame-bg);
+            color: var(--btn-text);
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .top-button:hover {
+            background-color: #6b7280;
+        }
+        .top-button:active {
+            transform: scale(0.98);
+        }
+        .phone-frame {
+            background-color: var(--frame-bg);
+            padding: 1.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25), 0 6px 6px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: background-color 0.3s;
+        }
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            background-color: var(--bg-screen);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav h1 {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .screen {
+            background-color: var(--bg-screen);
+            color: var(--text-color);
+            height: 350px;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            overflow-y: auto;
+            border: 2px solid var(--key-bg);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .key-button {
+            padding: 1.5rem 0;
+            background-color: var(--key-bg);
+            color: white;
+            border-radius: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .key-button:hover {
+            background-color: #6b7280;
+        }
+        .key-button:active {
+            transform: scale(0.95);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .send-button {
+            background-color: var(--send-bg);
+            color: white;
+        }
+        .send-button:hover {
+            background-color: #059669;
+        }
+        .cancel-button {
+            background-color: var(--cancel-bg);
+            color: white;
+        }
+        .cancel-button:hover {
+            background-color: #b91c1c;
+        }
+        .output-line {
+            margin-bottom: 0.5rem;
+            white-space: pre-wrap;
+            color: var(--text-color);
+            transition: color 0.3s;
+        }
+        .input-line {
+            color: white;
+            transition: color 0.3s;
+        }
+        .chat-message {
+            max-width: 80%;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            word-wrap: break-word;
+        }
+        .chat-message.me {
+            background-color: #3b82f6;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .chat-message.other {
+            background-color: #6b7280;
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+        .notification-overlay {
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 4s forwards;
+            max-width: 80%;
+        }
+        .back-button {
+            padding: 0.5rem 1rem;
+            background-color: var(--key-bg);
+            color: var(--btn-text);
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .sms-inbox {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+            width: 100%;
+        }
+        .sms-conversation-tile {
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            background-color: var(--input-bg);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .sms-conversation-tile:hover {
+            background-color: #6b7280;
+        }
+        .sms-sender {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+        }
+        .sms-preview {
+            font-size: 0.9rem;
+            color: #d1d5db;
+        }
+        .sms-timestamp {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            align-self: flex-end;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            10% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            90% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 flex flex-col items-center justify-center min-h-screen">
+    <div class="top-buttons">
+        <button class="top-button download-btn" onclick="downloadApp()">Download App</button>
+        <button class="top-button toggle-btn" onclick="toggleDarkMode()">Light Mode</button>
+        <button class="top-button sms-btn" onclick="goToSms()">SMS</button>
+    </div>
+
+    <div class="phone-frame">
+        <div class="nav" id="nav-bar">
+            <h1>DREAMDIAL</h1>
+        </div>
+        <div class="screen" id="ussd-screen">
+            <!-- USSD output will be displayed here -->
+        </div>
+        <div class="relative">
+            <input type="text" id="ussd-input" class="w-full p-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Enter USSD code or option" style="background-color: var(--input-bg); color: white; border-color: var(--key-bg);">
+            <div id="notification" class="notification-overlay"></div>
+        </div>
+        <div class="keyboard">
+            <button class="key-button" onclick="appendInput('1')">1</button>
+            <button class="key-button" onclick="appendInput('2')">2</button>
+            <button class="key-button" onclick="appendInput('3')">3</button>
+            <button class="key-button" onclick="appendInput('4')">4</button>
+            <button class="key-button" onclick="appendInput('5')">5</button>
+            <button class="key-button" onclick="appendInput('6')">6</button>
+            <button class="key-button" onclick="appendInput('7')">7</button>
+            <button class="key-button" onclick="appendInput('8')">8</button>
+            <button class="key-button" onclick="appendInput('9')">9</button>
+            <button class="key-button" onclick="appendInput('*')">*</button>
+            <button class="key-button" onclick="appendInput('0')">0</button>
+            <button class="key-button" onclick="appendInput('#')">#</button>
+            <button class="key-button send-button" onclick="sendUSSD()">Send</button>
+            <button class="key-button cancel-button" onclick="cancelUSSD()">Cancel</button>
+            <button class="key-button" onclick="clearInput()">C</button>
+        </div>
+    </div>
+    
+    <!-- PWA Manifest file -->
+    <script id="manifest">
+    // This is a dynamic manifest file
+    // In a real PWA, you would serve this as a static .json file
+    const manifest = {
+        "name": "DREAMDIAL USSD Simulator",
+        "short_name": "DREAMDIAL",
+        "description": "A simulator for USSD and mobile money services.",
+        "start_url": "./",
+        "display": "standalone",
+        "background_color": "#1f2937",
+        "theme_color": "#10b981",
+        "icons": [
+            {
+                "src": "https://placehold.co/192x192/1f2937/34d399?text=DD",
+                "sizes": "192x192",
+                "type": "image/png"
+            },
+            {
+                "src": "https://placehold.co/512x512/1f2937/34d399?text=DD",
+                "sizes": "512x512",
+                "type": "image/png"
+            }
+        ]
+    };
+
+    // This part is for in-browser simulation, not a real PWA setup.
+    // We create a Blob and URL for the manifest to be used by the browser.
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    manifestLink.href = manifestUrl;
+    </script>
+
+    <!-- Service Worker Script -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').then(registration => {
+                    console.log('Service worker registered:', registration);
+                }).catch(error => {
+                    console.log('Service worker registration failed:', error);
+                });
+            });
+        }
+    </script>
+    
+    <!-- Inline Service Worker Content -->
+    <script id="service-worker-content" type="text/javascript">
+        // In a real PWA, this would be in a separate service-worker.js file.
+        // For this example, we'll create a blob from this script content.
+        const serviceWorkerScriptContent = `
+            const CACHE_NAME = 'ussd-simulator-cache-v1';
+            const urlsToCache = [
+                '/',
+                '/index.html',
+                'https://cdn.tailwindcss.com',
+                'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css'
+            ];
+            
+            self.addEventListener('install', (event) => {
+                console.log('Service Worker: Installing...');
+                event.waitUntil(
+                    caches.open(CACHE_NAME)
+                    .then((cache) => {
+                        console.log('Service Worker: Caching assets');
+                        return cache.addAll(urlsToCache);
+                    })
+                );
+            });
+            
+            self.addEventListener('fetch', (event) => {
+                event.respondWith(
+                    caches.match(event.request)
+                    .then((response) => {
+                        // Cache hit - return response
+                        if (response) {
+                            return response;
+                        }
+                        return fetch(event.request);
+                    })
+                );
+            });
+        `;
+
+        // Create a blob and register the service worker from it
+        const swBlob = new Blob([serviceWorkerScriptContent], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        
+        // Register the service worker from the blob URL
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register(swUrl).then(registration => {
+                console.log('Service worker registered from blob:', registration);
+            }).catch(error => {
+                console.log('Service worker registration failed from blob:', error);
+            });
+        }
+    </script>
+    
+    <script>
+        const ussdScreen = document.getElementById('ussd-screen');
+        const ussdInput = document.getElementById('ussd-input');
+        const navBar = document.getElementById('nav-bar');
+        const notificationOverlay = document.getElementById('notification');
+        let currentMenuState = null;
+        let balance = 50000;
+        let smsBalance = 0;
+        const correctPin = "1234";
+        let contacts = {
+            "123456789": "John",
+            "987654321": "Jane"
+        };
+        let chatHistory = {
+            "DREAMDIAL": [],
+            "123456789": [],
+            "987654321": []
+        };
+        let audioContext = null;
+        let oscillator = null;
+
+        const states = {
+            START: {
+                message: "Welcome to DREAMDIAL.\nEnter *182# for MoMo, *145# for services, or a number to call.",
+                next: (input) => {
+                    if (input === '*182#') {
+                        return 'MAIN_MENU';
+                    } else if (input === '*145#') {
+                        return 'SERVICES_MENU';
+                    } else if (input.match(/^\d{9,10}$/)) {
+                        return { state: 'CALL_NUMBER', data: { number: input } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: true
+            },
+            MAIN_MENU: {
+                message: "MTN Mobile Money\n1. Send Money\n2. Withdraw Money\n3. Buy Airtime & Data\n4. My Account\n5. Call System",
+                next: (input) => {
+                    switch (input) {
+                        case '1': return 'SEND_MONEY_AMOUNT';
+                        case '2': return 'WITHDRAW_MONEY';
+                        case '3': return 'BUY_AIRTIME';
+                        case '4': return 'MY_ACCOUNT';
+                        case '5': return 'CALL_MENU';
+                        default: return 'INVALID';
+                    }
+                },
+                hideBackButton: true
+            },
+            SERVICES_MENU: {
+                message: "DREAMDIAL Services\n1. Buy Airtime\n2. Internet Bundles\n3. GWAmon\n4. DESADE",
+                next: (input) => {
+                    switch (input) {
+                        case '1': return 'BUY_AIRTIME';
+                        case '2': return 'INTERNET_BUNDLES';
+                        case '3': return 'GWAMON';
+                        case '4': return 'DESADE';
+                        default: return 'INVALID';
+                    }
+                },
+                hideBackButton: true
+            },
+            INTERNET_BUNDLES: {
+                message: "Internet Bundles feature is not yet available.",
+                next: () => 'END',
+                hideBackButton: true
+            },
+            GWAMON: {
+                message: "ENDED ON SUNDAY 23:59:59\n1. 500FRW - 700MINS - 200SMS\n2. 1000FRW - 7GB - 200SMS\n3. 1500FRW - 8GB - 200SMS\n4. 3000FRW - 15GB - 500SMS",
+                next: (input) => {
+                    switch (input) {
+                        case '1': return { state: 'GWAMON_PIN', data: { cost: 500, sms: 200, name: "500FRW Bundle" } };
+                        case '2': return { state: 'GWAMON_PIN', data: { cost: 1000, sms: 200, name: "1000FRW Bundle" } };
+                        case '3': return { state: 'GWAMON_PIN', data: { cost: 1500, sms: 200, name: "1500FRW Bundle" } };
+                        case '4': return { state: 'GWAMON_PIN', data: { cost: 3000, sms: 500, name: "3000FRW Bundle" } };
+                        default: return 'INVALID';
+                    }
+                },
+                hideBackButton: true
+            },
+            GWAMON_PIN: {
+                message: (data) => `Confirm purchase of ${data.name} for ${data.cost} FRW.\nEnter PIN:`,
+                next: (input, data) => {
+                    if (input === correctPin) {
+                        if (balance >= data.cost) {
+                            balance -= data.cost;
+                            smsBalance += data.sms;
+                            showNotification(`Successfully purchased ${data.name}. New balance is ${balance} FRW. SMS balance is now ${smsBalance}.`, "success");
+                            return 'END';
+                        } else {
+                            showNotification("Insufficient balance.", "error");
+                            return 'END';
+                        }
+                    } else {
+                        showNotification("Incorrect PIN.", "error");
+                        return 'END';
+                    }
+                },
+                hideBackButton: false
+            },
+            DESADE: {
+                message: "Desade is not available at the moment. Please try again later.",
+                next: () => 'END',
+                hideBackButton: true
+            },
+            CALL_MENU: {
+                message: "Welcome to DREAMDIAL Call Center.\n1. Talk to a Representative\n2. Talk to an Automated System",
+                next: (input) => {
+                    if (input === '1') {
+                        return 'TALK_REP';
+                    } else if (input === '2') {
+                        return 'TALK_AUTO';
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            TALK_REP: {
+                message: "You are being connected to a representative. Please wait...",
+                next: () => 'END',
+                hideBackButton: true
+            },
+            TALK_AUTO: {
+                message: "Welcome to the Automated System. Please enter your query.",
+                next: () => 'END',
+                hideBackButton: true
+            },
+            SEND_MONEY_AMOUNT: {
+                message: "Enter amount to send:",
+                next: (input) => {
+                    const amount = parseFloat(input);
+                    if (!isNaN(amount) && amount > 0) {
+                        return { state: 'SEND_MONEY_NUMBER', data: { amount } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            SEND_MONEY_NUMBER: {
+                message: (data) => `Enter recipient's number for ${data.amount} FRW:`,
+                next: (input, data) => {
+                    if (input.match(/^\d{9,10}$/)) {
+                        const contactName = contacts[input] || "Unknown Contact";
+                        return { state: 'SEND_MONEY_PIN', data: { ...data, number: input, name: contactName } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            SEND_MONEY_PIN: {
+                message: (data) => `Confirm transfer of ${data.amount} FRW to ${data.name} (${data.number}).\nEnter PIN:`,
+                next: (input, data) => {
+                    if (input === correctPin) {
+                        if (balance >= data.amount) {
+                            balance -= data.amount;
+                            const smsContent = `Sent ${data.amount} FRW to ${data.name}. New balance is ${balance} FRW.`;
+                            sendSMS(data.number, smsContent, true);
+                            showNotification(`Successfully sent ${data.amount} FRW to ${data.name}.`, "success");
+                            return 'END';
+                        } else {
+                            showNotification("Insufficient balance.", "error");
+                            return 'END';
+                        }
+                    } else {
+                        showNotification("Incorrect PIN.", "error");
+                        return 'END';
+                    }
+                },
+                hideBackButton: false
+            },
+            WITHDRAW_MONEY: {
+                message: "Enter Agent Number:",
+                next: (input) => {
+                    if (input.match(/^\d+$/)) {
+                        return { state: 'WITHDRAW_AMOUNT', data: { agent: input } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            WITHDRAW_AMOUNT: {
+                message: (data) => `Enter amount to withdraw from agent ${data.agent}:`,
+                next: (input, data) => {
+                    const amount = parseFloat(input);
+                    if (!isNaN(amount) && amount > 0) {
+                        return { state: 'WITHDRAW_PIN', data: { ...data, amount } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            WITHDRAW_PIN: {
+                message: (data) => `Confirm withdrawal of ${data.amount} FRW from agent ${data.agent}.\nEnter PIN:`,
+                next: (input, data) => {
+                    if (input === correctPin) {
+                        if (balance >= data.amount) {
+                            balance -= data.amount;
+                            showNotification(`Successfully withdrew ${data.amount} FRW. New balance is ${balance} FRW.`, "success");
+                            return 'END';
+                        } else {
+                            showNotification("Insufficient balance.", "error");
+                            return 'END';
+                        }
+                    } else {
+                        showNotification("Incorrect PIN.", "error");
+                        return 'END';
+                    }
+                },
+                hideBackButton: false
+            },
+            BUY_AIRTIME: {
+                message: "Buy Airtime\n1. My Number\n2. Other Number",
+                next: (input) => {
+                    if (input === '1') {
+                        return 'BUY_AIRTIME_AMOUNT_MY';
+                    } else if (input === '2') {
+                        return 'BUY_AIRTIME_NUMBER';
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            BUY_AIRTIME_AMOUNT_MY: {
+                message: "Enter amount for your number:",
+                next: (input) => {
+                    const amount = parseFloat(input);
+                    if (!isNaN(amount) && amount > 0) {
+                        return { state: 'BUY_AIRTIME_PIN', data: { amount, number: "My Number" } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            BUY_AIRTIME_NUMBER: {
+                message: "Enter recipient's number:",
+                next: (input) => {
+                    if (input.match(/^\d{9,10}$/)) {
+                        return { state: 'BUY_AIRTIME_AMOUNT_OTHER', data: { number: input } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            BUY_AIRTIME_AMOUNT_OTHER: {
+                message: (data) => `Enter amount for ${data.number}:`,
+                next: (input, data) => {
+                    const amount = parseFloat(input);
+                    if (!isNaN(amount) && amount > 0) {
+                        return { state: 'BUY_AIRTIME_PIN', data: { ...data, amount } };
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            BUY_AIRTIME_PIN: {
+                message: (data) => `Confirm airtime of ${data.amount} FRW to ${data.number}.\nEnter PIN:`,
+                next: (input, data) => {
+                    if (input === correctPin) {
+                        if (balance >= data.amount) {
+                            balance -= data.amount;
+                            showNotification(`Successfully bought ${data.amount} FRW airtime for ${data.number}.`, "success");
+                            return 'END';
+                        } else {
+                            showNotification("Insufficient balance.", "error");
+                            return 'END';
+                        }
+                    } else {
+                        showNotification("Incorrect PIN.", "error");
+                        return 'END';
+                    }
+                },
+                hideBackButton: false
+            },
+            MY_ACCOUNT: {
+                message: "My Account\n1. Check Balance\n2. Check SMS Bundles\n3. Change PIN",
+                next: (input) => {
+                    if (input === '1') {
+                        return 'CHECK_BALANCE';
+                    } else if (input === '2') {
+                        return 'CHECK_SMS';
+                    } else if (input === '3') {
+                        return 'CHANGE_PIN_PROMPT';
+                    }
+                    return 'INVALID';
+                },
+                hideBackButton: false
+            },
+            CHECK_BALANCE: {
+                message: () => `Your balance is ${balance} FRW.`,
+                next: () => 'END',
+                hideBackButton: true
+            },
+            CHECK_SMS: {
+                message: () => `Your SMS bundle balance is ${smsBalance} SMS.`,
+                next: () => 'END',
+                hideBackButton: true
+            },
+            CHANGE_PIN_PROMPT: {
+                message: "This feature is not available. PIN is fixed as '1234'.",
+                next: () => 'END',
+                hideBackButton: true
+            },
+            CALL_NUMBER: {
+                message: (data) => `Calling ${contacts[data.number] || data.number}...\nThis is a simulation, no real call will be made.`,
+                next: () => 'END',
+                hideBackButton: true
+            },
+            INVALID: {
+                message: "Invalid input. Please try again.",
+                next: () => 'PREVIOUS',
+                hideBackButton: false
+            },
+            END: {
+                message: "Session ended. Thank you for using DREAMDIAL.",
+                next: () => 'START',
+                hideBackButton: true
+            }
+        };
+
+        function sendMessage(message, isUser = false) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('chat-message');
+            messageElement.classList.add(isUser ? 'me' : 'other');
+            messageElement.innerText = message;
+            ussdScreen.appendChild(messageElement);
+            ussdScreen.scrollTop = ussdScreen.scrollHeight;
+        }
+
+        function playTone(freq = 440, duration = 200) {
+            if (typeof AudioContext === 'undefined') return;
+            if (!audioContext) {
+                audioContext = new AudioContext();
+            }
+            if (oscillator) {
+                oscillator.stop();
+                oscillator.disconnect();
+            }
+
+            oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = freq;
+            oscillator.connect(audioContext.destination);
+            oscillator.start();
+
+            setTimeout(() => {
+                oscillator.stop();
+                oscillator.disconnect();
+                oscillator = null;
+            }, duration);
+        }
+
+        function showNotification(message, type) {
+            notificationOverlay.textContent = message;
+            notificationOverlay.style.display = 'block';
+            if (type === "success") {
+                playTone(660); // A high-frequency beep for success
+            } else if (type === "error") {
+                playTone(220); // A low-frequency beep for error
+            }
+            // Animate fade-in and fade-out
+            notificationOverlay.style.animation = 'none';
+            void notificationOverlay.offsetWidth; // Trigger reflow
+            notificationOverlay.style.animation = null;
+            setTimeout(() => {
+                notificationOverlay.style.display = 'none';
+            }, 4000);
+        }
+
+        function renderScreen() {
+            ussdScreen.innerHTML = '';
+            let message = '';
+            let isFunc = false;
+            
+            if (typeof states[currentMenuState.state].message === 'function') {
+                message = states[currentMenuState.state].message(currentMenuState.data);
+                isFunc = true;
+            } else {
+                message = states[currentMenuState.state].message;
+            }
+            
+            message.split('\n').forEach((line) => {
+                const p = document.createElement('p');
+                p.classList.add('output-line');
+                p.textContent = line;
+                ussdScreen.appendChild(p);
+            });
+            ussdScreen.scrollTop = ussdScreen.scrollHeight;
+            ussdInput.placeholder = "Enter response...";
+            if (currentMenuState.state === 'START') {
+                ussdInput.placeholder = "Enter USSD code...";
+            }
+        }
+
+        function handleStateTransition(input) {
+            const nextStateInfo = states[currentMenuState.state].next(input, currentMenuState.data);
+            if (nextStateInfo === 'PREVIOUS') {
+                // Not supported in this simplified version
+                showNotification("Cannot go back to previous state. Starting over.", "error");
+                currentMenuState = { state: 'START', data: {} };
+            } else if (nextStateInfo === 'END') {
+                currentMenuState = { state: 'END', data: {} };
+                setTimeout(() => {
+                    currentMenuState = { state: 'START', data: {} };
+                    renderScreen();
+                }, 3000);
+            } else if (nextStateInfo === 'INVALID') {
+                const invalidState = states['INVALID'];
+                const previousState = currentMenuState.state;
+                currentMenuState = { state: 'INVALID', data: { previousState } };
+                setTimeout(() => {
+                    currentMenuState = { state: previousState, data: {} };
+                    renderScreen();
+                }, 3000);
+            } else if (typeof nextStateInfo === 'object') {
+                currentMenuState = nextStateInfo;
+            } else {
+                currentMenuState = { state: nextStateInfo, data: {} };
+            }
+        }
+
+        function sendUSSD() {
+            const input = ussdInput.value.trim();
+            if (input === '') return;
+
+            // Only show user input for USSD codes at the beginning
+            if (currentMenuState.state === 'START') {
+                 ussdScreen.innerHTML = '';
+                 sendMessage(input, true);
+            }
+
+            // A small delay to simulate network latency
+            setTimeout(() => {
+                handleStateTransition(input);
+                ussdInput.value = '';
+                renderScreen();
+            }, 500);
+        }
+
+        function cancelUSSD() {
+            ussdScreen.innerHTML = '';
+            sendMessage("USSD session cancelled.", true);
+            currentMenuState = { state: 'START', data: {} };
+            setTimeout(renderScreen, 1000);
+        }
+
+        function clearInput() {
+            ussdInput.value = '';
+        }
+
+        function appendInput(digit) {
+            ussdInput.value += digit;
+        }
+        
+        function sendSMS(sender, message, isUSSD = false) {
+            if (!chatHistory[sender]) {
+                chatHistory[sender] = [];
+            }
+            const timestamp = new Date().toLocaleTimeString();
+            chatHistory[sender].push({
+                text: message,
+                timestamp: timestamp,
+                isUser: isUSSD,
+            });
+            showNotification(`New SMS from ${sender}`, "success");
+        }
+        
+        function goToSms() {
+            currentMenuState = { state: 'SMS_INBOX', data: {} };
+            ussdScreen.innerHTML = `
+                <div class="sms-inbox">
+                    <div class="sms-conversation-tile" onclick="openConversation('DREAMDIAL')">
+                        <div class="sms-sender">DREAMDIAL</div>
+                        <div class="sms-preview">Welcome to DREAMDIAL SMS.</div>
+                        <div class="sms-timestamp">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                    <div class="sms-conversation-tile" onclick="openConversation('123456789')">
+                        <div class="sms-sender">John</div>
+                        <div class="sms-preview">Hi, can we grab some coffee?</div>
+                        <div class="sms-timestamp">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                    <div class="sms-conversation-tile" onclick="openConversation('987654321')">
+                        <div class="sms-sender">Jane</div>
+                        <div class="sms-preview">Hey, I'm waiting for you at the market.</div>
+                        <div class="sms-timestamp">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `;
+            ussdScreen.classList.remove('justify-end');
+            ussdInput.style.display = 'none';
+        }
+        
+        function openConversation(sender) {
+            currentMenuState = { state: 'SMS_CONVERSATION', data: { sender } };
+            renderSmsConversation(sender);
+        }
+        
+        function renderSmsConversation(sender) {
+            ussdScreen.innerHTML = `
+                <div class="flex items-center gap-2 mb-4">
+                    <button class="back-button" onclick="goToSms()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="text-xl font-bold">${contacts[sender] || sender}</div>
+                </div>
+                <div id="sms-messages" class="flex flex-col flex-grow overflow-y-auto"></div>
+            `;
+            const smsMessagesContainer = document.getElementById('sms-messages');
+            chatHistory[sender].forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message');
+                messageElement.classList.add(message.isUser ? 'me' : 'other');
+                messageElement.innerText = message.text;
+                smsMessagesContainer.appendChild(messageElement);
+            });
+            ussdInput.style.display = 'block';
+            ussdInput.placeholder = "Type a message...";
+            ussdScreen.classList.add('justify-end');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            currentMenuState = { state: 'START', data: {} };
+            renderScreen();
+        });
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (currentMenuState.state === 'SMS_CONVERSATION') {
+                    const message = ussdInput.value.trim();
+                    if (message !== '') {
+                        const sender = currentMenuState.data.sender;
+                        chatHistory[sender].push({
+                            text: message,
+                            timestamp: new Date().toLocaleTimeString(),
+                            isUser: true
+                        });
+                        renderSmsConversation(sender);
+                        ussdInput.value = '';
+                    }
+                } else {
+                    sendUSSD();
+                }
+            }
+        });
+        
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('light-mode');
+            const button = document.querySelector('.toggle-btn');
+            if (body.classList.contains('light-mode')) {
+                button.textContent = "Dark Mode";
+            } else {
+                button.textContent = "Light Mode";
+            }
+        }
+
+        // Add dummy SMS messages for demonstration
+        sendSMS("DREAMDIAL", "Welcome to DREAMDIAL SMS service. Your journey begins here.");
+        sendSMS("123456789", "Hi, can we grab some coffee?");
+        sendSMS("987654321", "Hey, I'm waiting for you at the market.");
+        
+    </script>
+</body>
+</html>
